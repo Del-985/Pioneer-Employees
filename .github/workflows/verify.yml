@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: '24'
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Build employee portal
         run: npm run build
       - name: Install browser test driver
