@@ -63,7 +63,7 @@ function StatusTag({ status }) {
 function Brand({ compact = false }) {
   return (
     <div className={'brand ' + (compact ? 'brand-compact' : '')}>
-      <span className="brand-emblem" aria-hidden="true">P</span>
+      <span className="brand-emblem" aria-hidden="true" style={{ background: '#fff', padding: 3, boxSizing: 'border-box' }}><img src={import.meta.env.BASE_URL + 'pioneer-brand.svg'} alt="" aria-hidden="true" style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} /></span>
       <span className="brand-text"><strong>Pioneer</strong><small>Employee Portal</small></span>
     </div>
   );
