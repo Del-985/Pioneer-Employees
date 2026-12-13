@@ -113,11 +113,11 @@ function usePortalAuth() {
     }
   }, [refresh]);
 
-  async function login(email, password) {
+  async function login(email, password, otp) {
     const id = ++authRequestId.current;
     const response = await apiRequest('/api/employee/session/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, ...(otp?.trim()?{otp:otp.trim()}:{}) }),
     });
     if (authRequestId.current !== id) return;
     const data = response.data;
@@ -157,6 +157,8 @@ function usePortalAuth() {
 function SignIn({ onLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [otp,setOtp]=useState('');
+  const [mfa,setMfa]=useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -164,11 +166,12 @@ function SignIn({ onLogin }) {
     event.preventDefault();
     setError(''); setBusy(true);
     try {
-      await onLogin(email.trim(), password);
+      await onLogin(email.trim(), password, otp);
       setPassword('');
     } catch (cause) {
+      if(cause instanceof ApiError && ['MFA_REQUIRED','MFA_INVALID'].includes(cause.code))setMfa(true);
       setError(cause instanceof Error ? cause.message : 'Sign-in failed.');
-    } finally { setBusy(false); }
+    } finally { setOtp('');setBusy(false); }
   }
 
   return (
@@ -190,13 +193,14 @@ function SignIn({ onLogin }) {
           <label className="field">
             <span>Email Address</span>
             <input type="email" autoComplete="username" value={email}
-              onChange={(e) => setEmail(e.target.value)} required placeholder="name@example.com" />
+              onChange={(e) => {setEmail(e.target.value);setMfa(false);setOtp('');}} required placeholder="name@example.com" />
           </label>
           <label className="field">
             <span>Password</span>
             <input type="password" autoComplete="current-password" value={password}
               onChange={(e) => setPassword(e.target.value)} required />
           </label>
+          {mfa&&<label className="field"><span>Verification or Recovery Code</span><input type="password" autoComplete="one-time-code" value={otp} onChange={e=>setOtp(e.target.value)} maxLength={32} pattern="(?:[0-9]{6}|[a-fA-F0-9]{32})" required /></label>}
           <ErrorMessage message={error} />
           <button className="button button-primary button-full" type="submit" disabled={busy}>
             {busy ? 'Signing In…' : 'Sign In'}
