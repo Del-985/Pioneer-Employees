@@ -6,7 +6,9 @@ import TimekeepingPage from './Timekeeping.jsx';
 import GrossPayPage from './GrossPay.jsx';
 import LeaveRequests from './LeaveRequests.jsx';
 
+import Onboarding from './Onboarding.jsx';
 const navigation = [
+  { to: '/onboarding', label: 'Onboarding', symbol: '✓' },
   { to: '/', label: 'Dashboard', symbol: '▦', end: true },
   { to: '/jobs', label: 'My Jobs', symbol: '▤' },
   { to: '/time', label: 'Hours', symbol: '◷' },
@@ -749,6 +751,7 @@ function PortalShell({ profile, logout }) {
             <Route path="/jobs/:jobId" element={<JobDetail jobs={jobs} loading={loading} onChanged={loadJobs} />} />
             <Route path="/schedule" element={<Schedule jobs={jobs} profile={profile} />} />
             <Route path="/time" element={<TimekeepingPage profile={profile} />} />
+            <Route path="/onboarding" element={<div>{profile.employment.map(e=><Onboarding key={e.businessUnitId} unit={e.businessUnitId}/>)}</div>} />
             <Route path="/pay" element={<GrossPayPage profile={profile} />} />
              <Route path="/leave" element={<LeaveRequests profile={profile} />} />
             <Route path="/shifts" element={<ShiftOffersPage profile={profile} />} />
